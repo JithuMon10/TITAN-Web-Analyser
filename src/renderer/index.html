@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+    <title>TITAN-Web Analyser</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🛡️</span>
+                    <div class="logo-text">
+                        <span class="logo-title">TITAN</span>
+                        <span class="logo-subtitle">Web Analyser</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item active" data-page="dashboard">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-label">Dashboard</span>
+                    </li>
+                    <li class="nav-item" data-page="analyze">
+                        <span class="nav-icon">🔍</span>
+                        <span class="nav-label">Analyze</span>
+                    </li>
+                    <li class="nav-item" data-page="structure">
+                        <span class="nav-icon">🌐</span>
+                        <span class="nav-label">Structure</span>
+                    </li>
+                    <li class="nav-item" data-page="source">
+                        <span class="nav-icon">📝</span>
+                        <span class="nav-label">Source Code</span>
+                    </li>
+                    <li class="nav-item" data-page="console">
+                        <span class="nav-icon">💻</span>
+                        <span class="nav-label">Console</span>
+                    </li>
+                    <li class="nav-item" data-page="network">
+                        <span class="nav-icon">🔗</span>
+                        <span class="nav-label">Network</span>
+                    </li>
+                    <li class="nav-item" data-page="dataflow">
+                        <span class="nav-icon">📈</span>
+                        <span class="nav-label">Data Flow</span>
+                    </li>
+                    <li class="nav-item" data-page="findings">
+                        <span class="nav-icon">⚠️</span>
+                        <span class="nav-label">Findings</span>
+                        <span class="nav-badge" id="findings-count">0</span>
+                    </li>
+                    <li class="nav-item" data-page="reports">
+                        <span class="nav-icon">📄</span>
+                        <span class="nav-label">Reports</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="auth-notice">
+                    <span class="auth-icon">🔒</span>
+                    <span class="auth-text">Authorized Use Only</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1 class="page-title" id="page-title">Dashboard</h1>
+                <div class="header-actions">
+                    <div class="scan-status" id="scan-status">
+                        <span class="status-indicator status-ready"></span>
+                        <span class="status-text">Ready</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Pages -->
+            <div class="content-body">
+                <!-- Dashboard Page -->
+                <section class="page active" id="page-dashboard">
+                    <!-- Target URL Input -->
+                    <div class="card target-card">
+                        <h2 class="card-title">Target Configuration</h2>
+                        <div class="target-input-group">
+                            <input type="url" 
+                                   id="target-url" 
+                                   class="target-input" 
+                                   placeholder="Enter target URL (e.g., https://example.com)"
+                                   spellcheck="false">
+                            <button class="btn btn-primary" id="btn-scan">
+                                <span class="btn-icon">▶</span>
+                                Start Scan
+                            </button>
+                        </div>
+                        <p class="target-notice">
+                            ⚠️ Only scan websites you have explicit authorization to test.
+                        </p>
+                    </div>
+
+                    <!-- Analysis Progress -->
+                    <div class="card progress-card" id="progress-card" style="display: none;">
+                        <h2 class="card-title">Analysis Progress</h2>
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                            </div>
+                            <span class="progress-text" id="progress-text">0%</span>
+                        </div>
+                        <div class="progress-status" id="progress-status">Initializing...</div>
+                    </div>
+
+                    <!-- Severity Summary Cards -->
+                    <div class="severity-grid">
+                        <div class="severity-card severity-critical">
+                            <div class="severity-count" id="count-critical">0</div>
+                            <div class="severity-label">Critical</div>
+                        </div>
+                        <div class="severity-card severity-high">
+                            <div class="severity-count" id="count-high">0</div>
+                            <div class="severity-label">High</div>
+                        </div>
+                        <div class="severity-card severity-medium">
+                            <div class="severity-count" id="count-medium">0</div>
+                            <div class="severity-label">Medium</div>
+                        </div>
+                        <div class="severity-card severity-low">
+                            <div class="severity-count" id="count-low">0</div>
+                            <div class="severity-label">Low</div>
+                        </div>
+                        <div class="severity-card severity-info">
+                            <div class="severity-count" id="count-info">0</div>
+                            <div class="severity-label">Info</div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Findings -->
+                    <div class="card findings-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Recent Findings</h2>
+                            <button class="btn btn-small" id="btn-view-all">View All</button>
+                        </div>
+                        <div class="findings-list" id="recent-findings">
+                            <div class="empty-state">
+                                <span class="empty-icon">🔍</span>
+                                <p>No findings yet. Start a scan to analyze a target.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Analyze Page -->
+                <section class="page" id="page-analyze">
+                    <div class="card">
+                        <h2 class="card-title">Live Analysis</h2>
+                        <div class="browser-container">
+                            <div class="browser-toolbar">
+                                <button class="browser-btn" id="btn-back" title="Back">◀</button>
+                                <button class="browser-btn" id="btn-forward" title="Forward">▶</button>
+                                <button class="browser-btn" id="btn-refresh" title="Refresh">🔄</button>
+                                <input type="text" id="browser-url" class="browser-url-input" placeholder="URL" readonly>
+                            </div>
+                            <div class="browser-viewport" id="browser-viewport">
+                                <div class="browser-placeholder">
+                                    <span class="placeholder-icon">🌐</span>
+                                    <p>Enter a URL on the Dashboard and start scanning to view the target site.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Structure Page -->
+                <section class="page" id="page-structure">
+                    <div class="card">
+                        <h2 class="card-title">Website Structure</h2>
+                        <div class="structure-content" id="structure-content">
+                            <div class="empty-state">
+                                <span class="empty-icon">🌐</span>
+                                <p>No structure data. Run an analysis to discover site structure.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Source Code Page -->
+                <section class="page" id="page-source">
+                    <div class="card">
+                        <h2 class="card-title">Source Code Inspection</h2>
+                        <div class="source-content" id="source-content">
+                            <div class="empty-state">
+                                <span class="empty-icon">📝</span>
+                                <p>No source code analyzed yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Console Page -->
+                <section class="page" id="page-console">
+                    <div class="card">
+                        <h2 class="card-title">Console Output</h2>
+                        <div class="console-output" id="console-output">
+                            <div class="empty-state">
+                                <span class="empty-icon">💻</span>
+                                <p>Console logs will appear here during analysis.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Network Page -->
+                <section class="page" id="page-network">
+                    <div class="card">
+                        <h2 class="card-title">Network Traffic</h2>
+                        <div class="network-content" id="network-content">
+                            <div class="empty-state">
+                                <span class="empty-icon">🔗</span>
+                                <p>Network requests will be logged here.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Data Flow Page -->
+                <section class="page" id="page-dataflow">
+                    <div class="card">
+                        <h2 class="card-title">Data Flow Analysis</h2>
+                        <div class="dataflow-content" id="dataflow-content">
+                            <div class="empty-state">
+                                <span class="empty-icon">📈</span>
+                                <p>Data flow patterns will be analyzed and displayed here.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Findings Page -->
+                <section class="page" id="page-findings">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">All Findings</h2>
+                            <div class="filter-group">
+                                <select id="filter-severity" class="filter-select">
+                                    <option value="all">All Severities</option>
+                                    <option value="critical">Critical</option>
+                                    <option value="high">High</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="low">Low</option>
+                                    <option value="info">Info</option>
+                                </select>
+                                <select id="filter-category" class="filter-select">
+                                    <option value="all">All Categories</option>
+                                    <option value="source">Source Code</option>
+                                    <option value="network">Network</option>
+                                    <option value="console">Console</option>
+                                    <option value="config">Configuration</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="all-findings-list" id="all-findings">
+                            <div class="empty-state">
+                                <span class="empty-icon">⚠️</span>
+                                <p>No findings to display.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports Page -->
+                <section class="page" id="page-reports">
+                    <div class="card">
+                        <h2 class="card-title">Generate Report</h2>
+                        <div class="report-options">
+                            <div class="report-format-group">
+                                <label class="report-format-label">
+                                    <input type="radio" name="report-format" value="pdf" checked>
+                                    <span class="format-icon">📕</span>
+                                    <span>PDF Report</span>
+                                </label>
+                                <label class="report-format-label">
+                                    <input type="radio" name="report-format" value="html">
+                                    <span class="format-icon">🌐</span>
+                                    <span>HTML Report</span>
+                                </label>
+                                <label class="report-format-label">
+                                    <input type="radio" name="report-format" value="json">
+                                    <span class="format-icon">📋</span>
+                                    <span>JSON Export</span>
+                                </label>
+                            </div>
+                            <button class="btn btn-primary" id="btn-generate-report">
+                                Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Status Bar -->
+    <footer class="status-bar">
+        <div class="status-left">
+            <span id="status-message">Ready</span>
+        </div>
+        <div class="status-right">
+            <span id="app-version">v1.0.0</span>
+        </div>
+    </footer>
+
+    <!-- About Modal -->
+    <div class="modal" id="modal-about">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>About TITAN-Web Analyser</h2>
+                <button class="modal-close" data-close-modal>&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="about-logo">🛡️</div>
+                <h3>TITAN-Web Analyser</h3>
+                <p class="version" id="about-version">Version 1.0.0</p>
+                <p class="description">
+                    Advanced desktop-based cybersecurity analysis software for comprehensive 
+                    web application security assessment.
+                </p>
+                <div class="about-notice">
+                    <strong>⚠️ AUTHORIZED USE ONLY</strong>
+                    <p>
+                        This software must only be used with explicit written consent from 
+                        the website owner. Unauthorized testing is prohibited.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

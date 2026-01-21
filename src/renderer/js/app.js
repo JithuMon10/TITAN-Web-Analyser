@@ -1,0 +1,623 @@
+/**
+ * TITAN-Web Analyser - Main Application JavaScript
+ * Handles UI interactions, navigation, and analysis coordination
+ */
+
+// Application State
+const AppState = {
+    currentPage: 'dashboard',
+    isScanning: false,
+    scanProgress: 0,
+    targetUrl: '',
+    findings: [],
+    severityCounts: {
+        critical: 0,
+        high: 0,
+        medium: 0,
+        low: 0,
+        info: 0
+    }
+};
+
+// DOM Elements Cache
+const DOM = {};
+
+/**
+ * Initialize the application
+ */
+function initializeApp() {
+    cacheDOM();
+    setupEventListeners();
+    setupAPIListeners();
+    loadAppInfo();
+    console.log('TITAN-Web Analyser initialized');
+}
+
+/**
+ * Cache frequently used DOM elements
+ */
+function cacheDOM() {
+    // Navigation
+    DOM.navItems = document.querySelectorAll('.nav-item');
+    DOM.pages = document.querySelectorAll('.page');
+    DOM.pageTitle = document.getElementById('page-title');
+
+    // Dashboard
+    DOM.targetUrl = document.getElementById('target-url');
+    DOM.btnScan = document.getElementById('btn-scan');
+    DOM.progressCard = document.getElementById('progress-card');
+    DOM.progressFill = document.getElementById('progress-fill');
+    DOM.progressText = document.getElementById('progress-text');
+    DOM.progressStatus = document.getElementById('progress-status');
+    DOM.recentFindings = document.getElementById('recent-findings');
+    DOM.btnViewAll = document.getElementById('btn-view-all');
+
+    // Severity counts
+    DOM.countCritical = document.getElementById('count-critical');
+    DOM.countHigh = document.getElementById('count-high');
+    DOM.countMedium = document.getElementById('count-medium');
+    DOM.countLow = document.getElementById('count-low');
+    DOM.countInfo = document.getElementById('count-info');
+    DOM.findingsCount = document.getElementById('findings-count');
+
+    // Status
+    DOM.scanStatus = document.getElementById('scan-status');
+    DOM.statusMessage = document.getElementById('status-message');
+    DOM.appVersion = document.getElementById('app-version');
+
+    // Filters
+    DOM.filterSeverity = document.getElementById('filter-severity');
+    DOM.filterCategory = document.getElementById('filter-category');
+    DOM.allFindings = document.getElementById('all-findings');
+
+    // Reports
+    DOM.btnGenerateReport = document.getElementById('btn-generate-report');
+
+    // Modals
+    DOM.modalAbout = document.getElementById('modal-about');
+    DOM.aboutVersion = document.getElementById('about-version');
+}
+
+/**
+ * Setup event listeners
+ */
+function setupEventListeners() {
+    // Navigation clicks
+    DOM.navItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const page = item.dataset.page;
+            navigateToPage(page);
+        });
+    });
+
+    // Scan button
+    DOM.btnScan.addEventListener('click', handleScanClick);
+
+    // Enter key in URL input
+    DOM.targetUrl.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            handleScanClick();
+        }
+    });
+
+    // View all findings
+    DOM.btnViewAll.addEventListener('click', () => {
+        navigateToPage('findings');
+    });
+
+    // Filter changes
+    DOM.filterSeverity.addEventListener('change', filterFindings);
+    DOM.filterCategory.addEventListener('change', filterFindings);
+
+    // Generate report
+    DOM.btnGenerateReport.addEventListener('click', handleGenerateReport);
+
+    // Modal close buttons
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            closeAllModals();
+        });
+    });
+
+    // Close modal on backdrop click
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeAllModals();
+            }
+        });
+    });
+}
+
+/**
+ * Setup API event listeners
+ */
+function setupAPIListeners() {
+    if (window.titanAPI) {
+        // Menu actions
+        window.titanAPI.onMenuAction((action) => {
+            handleMenuAction(action);
+        });
+
+        // Analysis events
+        window.titanAPI.onAnalysisProgress((data) => {
+            updateProgress(data.percent, data.status);
+        });
+
+        window.titanAPI.onFindingDiscovered((finding) => {
+            addFinding(finding);
+        });
+
+        window.titanAPI.onAnalysisComplete((results) => {
+            handleAnalysisComplete(results);
+        });
+    }
+}
+
+/**
+ * Load application info
+ */
+async function loadAppInfo() {
+    if (window.titanAPI) {
+        try {
+            const version = await window.titanAPI.getAppVersion();
+            DOM.appVersion.textContent = `v${version}`;
+            DOM.aboutVersion.textContent = `Version ${version}`;
+        } catch (err) {
+            console.error('Failed to load app version:', err);
+        }
+    }
+}
+
+/**
+ * Navigate to a specific page
+ * @param {string} pageId - The page ID to navigate to
+ */
+function navigateToPage(pageId) {
+    // Update navigation
+    DOM.navItems.forEach(item => {
+        item.classList.toggle('active', item.dataset.page === pageId);
+    });
+
+    // Update pages
+    DOM.pages.forEach(page => {
+        page.classList.toggle('active', page.id === `page-${pageId}`);
+    });
+
+    // Update title
+    const pageTitles = {
+        'dashboard': 'Dashboard',
+        'analyze': 'Live Analysis',
+        'structure': 'Website Structure',
+        'source': 'Source Code Inspection',
+        'console': 'Console Output',
+        'network': 'Network Traffic',
+        'dataflow': 'Data Flow Analysis',
+        'findings': 'All Findings',
+        'reports': 'Reports'
+    };
+    DOM.pageTitle.textContent = pageTitles[pageId] || 'Dashboard';
+
+    // Update state
+    AppState.currentPage = pageId;
+
+    // Update status
+    setStatus(`Viewing ${pageTitles[pageId]}`);
+}
+
+/**
+ * Handle scan button click
+ */
+function handleScanClick() {
+    const url = DOM.targetUrl.value.trim();
+
+    if (!url) {
+        showNotification('Please enter a target URL', 'warning');
+        DOM.targetUrl.focus();
+        return;
+    }
+
+    if (!isValidUrl(url)) {
+        showNotification('Please enter a valid URL (e.g., https://example.com)', 'error');
+        DOM.targetUrl.focus();
+        return;
+    }
+
+    if (AppState.isScanning) {
+        stopScan();
+    } else {
+        startScan(url);
+    }
+}
+
+/**
+ * Validate URL format
+ * @param {string} url - URL to validate
+ * @returns {boolean}
+ */
+function isValidUrl(url) {
+    try {
+        new URL(url);
+        return url.startsWith('http://') || url.startsWith('https://');
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Start a scan
+ * @param {string} url - Target URL
+ */
+async function startScan(url) {
+    AppState.isScanning = true;
+    AppState.targetUrl = url;
+    AppState.findings = [];
+    resetSeverityCounts();
+
+    // Update UI
+    DOM.btnScan.innerHTML = '<span class="btn-icon">⏹</span> Stop Scan';
+    DOM.progressCard.style.display = 'block';
+    updateScanStatus('scanning', 'Scanning...');
+    setStatus(`Scanning ${url}`);
+
+    // Clear previous findings
+    DOM.recentFindings.innerHTML = '';
+
+    // Start simulated scan (will be replaced with real analysis)
+    simulateScan();
+}
+
+/**
+ * Stop the running scan
+ */
+function stopScan() {
+    AppState.isScanning = false;
+
+    // Update UI
+    DOM.btnScan.innerHTML = '<span class="btn-icon">▶</span> Start Scan';
+    updateScanStatus('ready', 'Ready');
+    setStatus('Scan stopped');
+
+    if (window.titanAPI) {
+        window.titanAPI.stopAnalysis();
+    }
+}
+
+/**
+ * Simulate a scan (placeholder for real analysis)
+ */
+function simulateScan() {
+    let progress = 0;
+    const stages = [
+        'Discovering site structure...',
+        'Analyzing client-side source code...',
+        'Inspecting JavaScript resources...',
+        'Monitoring console output...',
+        'Capturing network traffic...',
+        'Analyzing data flows...',
+        'Identifying vulnerabilities...',
+        'Generating findings report...'
+    ];
+
+    const interval = setInterval(() => {
+        if (!AppState.isScanning) {
+            clearInterval(interval);
+            return;
+        }
+
+        progress += Math.random() * 15;
+        if (progress > 100) progress = 100;
+
+        const stageIndex = Math.min(Math.floor((progress / 100) * stages.length), stages.length - 1);
+        updateProgress(progress, stages[stageIndex]);
+
+        // Simulate finding discoveries
+        if (Math.random() > 0.7 && progress < 90) {
+            addRandomFinding();
+        }
+
+        if (progress >= 100) {
+            clearInterval(interval);
+            handleAnalysisComplete({
+                success: true,
+                totalFindings: AppState.findings.length
+            });
+        }
+    }, 500);
+}
+
+/**
+ * Update progress display
+ * @param {number} percent - Progress percentage
+ * @param {string} status - Status message
+ */
+function updateProgress(percent, status) {
+    const roundedPercent = Math.round(percent);
+    DOM.progressFill.style.width = `${roundedPercent}%`;
+    DOM.progressText.textContent = `${roundedPercent}%`;
+    DOM.progressStatus.textContent = status;
+    AppState.scanProgress = roundedPercent;
+}
+
+/**
+ * Handle analysis completion
+ * @param {Object} results - Analysis results
+ */
+function handleAnalysisComplete(results) {
+    AppState.isScanning = false;
+
+    // Update UI
+    DOM.btnScan.innerHTML = '<span class="btn-icon">▶</span> Start Scan';
+    updateProgress(100, 'Analysis complete');
+    updateScanStatus('ready', 'Complete');
+    setStatus(`Scan complete - ${AppState.findings.length} findings`);
+
+    showNotification(`Analysis complete! Found ${AppState.findings.length} potential issues.`, 'success');
+}
+
+/**
+ * Add a finding to the results
+ * @param {Object} finding - Finding object
+ */
+function addFinding(finding) {
+    AppState.findings.push(finding);
+
+    // Update severity count
+    AppState.severityCounts[finding.severity]++;
+    updateSeverityDisplay();
+
+    // Add to recent findings list
+    const findingHtml = createFindingElement(finding);
+
+    // Remove empty state if present
+    const emptyState = DOM.recentFindings.querySelector('.empty-state');
+    if (emptyState) {
+        emptyState.remove();
+    }
+
+    // Add finding (prepend to show most recent first)
+    DOM.recentFindings.insertAdjacentHTML('afterbegin', findingHtml);
+
+    // Keep only last 10 in recent list
+    const items = DOM.recentFindings.querySelectorAll('.finding-item');
+    if (items.length > 10) {
+        items[items.length - 1].remove();
+    }
+}
+
+/**
+ * Create a finding element HTML
+ * @param {Object} finding - Finding object
+ * @returns {string} HTML string
+ */
+function createFindingElement(finding) {
+    const icons = {
+        critical: '🔴',
+        high: '🟠',
+        medium: '🟡',
+        low: '🟢',
+        info: '🔵'
+    };
+
+    return `
+        <div class="finding-item ${finding.severity}">
+            <span class="finding-icon">${icons[finding.severity] || '⚪'}</span>
+            <div class="finding-content">
+                <div class="finding-title">${escapeHtml(finding.title)}</div>
+                <div class="finding-location">${escapeHtml(finding.location || 'Unknown location')}</div>
+            </div>
+        </div>
+    `;
+}
+
+/**
+ * Add a random finding (for demo purposes)
+ */
+function addRandomFinding() {
+    const sampleFindings = [
+        { severity: 'critical', title: 'Hardcoded API key detected', location: 'main.js:42', category: 'source' },
+        { severity: 'high', title: 'Missing Content-Security-Policy header', location: 'HTTP Response Headers', category: 'config' },
+        { severity: 'high', title: 'Sensitive data in console.log', location: 'app.js:156', category: 'console' },
+        { severity: 'medium', title: 'jQuery version with known vulnerabilities', location: 'jquery-2.1.4.min.js', category: 'source' },
+        { severity: 'medium', title: 'HTTP request over insecure connection', location: 'api/users', category: 'network' },
+        { severity: 'low', title: 'Debug comments in production code', location: 'utils.js:23', category: 'source' },
+        { severity: 'low', title: 'Missing X-Frame-Options header', location: 'HTTP Response Headers', category: 'config' },
+        { severity: 'info', title: 'External script detected', location: 'https://cdn.example.com/analytics.js', category: 'network' },
+        { severity: 'info', title: 'Form without autocomplete attribute', location: 'index.html:89', category: 'source' }
+    ];
+
+    const finding = sampleFindings[Math.floor(Math.random() * sampleFindings.length)];
+    finding.id = `finding-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    finding.timestamp = new Date().toISOString();
+
+    addFinding(finding);
+}
+
+/**
+ * Update severity count display
+ */
+function updateSeverityDisplay() {
+    DOM.countCritical.textContent = AppState.severityCounts.critical;
+    DOM.countHigh.textContent = AppState.severityCounts.high;
+    DOM.countMedium.textContent = AppState.severityCounts.medium;
+    DOM.countLow.textContent = AppState.severityCounts.low;
+    DOM.countInfo.textContent = AppState.severityCounts.info;
+
+    const total = Object.values(AppState.severityCounts).reduce((a, b) => a + b, 0);
+    DOM.findingsCount.textContent = total;
+    DOM.findingsCount.style.display = total > 0 ? 'inline' : 'none';
+}
+
+/**
+ * Reset severity counts
+ */
+function resetSeverityCounts() {
+    AppState.severityCounts = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
+    updateSeverityDisplay();
+}
+
+/**
+ * Filter findings based on selected filters
+ */
+function filterFindings() {
+    const severity = DOM.filterSeverity.value;
+    const category = DOM.filterCategory.value;
+
+    const filtered = AppState.findings.filter(finding => {
+        const matchSeverity = severity === 'all' || finding.severity === severity;
+        const matchCategory = category === 'all' || finding.category === category;
+        return matchSeverity && matchCategory;
+    });
+
+    renderAllFindings(filtered);
+}
+
+/**
+ * Render all findings list
+ * @param {Array} findings - Findings to render
+ */
+function renderAllFindings(findings) {
+    if (findings.length === 0) {
+        DOM.allFindings.innerHTML = `
+            <div class="empty-state">
+                <span class="empty-icon">⚠️</span>
+                <p>No findings match the current filters.</p>
+            </div>
+        `;
+        return;
+    }
+
+    DOM.allFindings.innerHTML = findings.map(f => createFindingElement(f)).join('');
+}
+
+/**
+ * Update scan status indicator
+ * @param {string} status - Status type (ready, scanning, error)
+ * @param {string} text - Status text
+ */
+function updateScanStatus(status, text) {
+    const indicator = DOM.scanStatus.querySelector('.status-indicator');
+    const textEl = DOM.scanStatus.querySelector('.status-text');
+
+    indicator.className = `status-indicator status-${status}`;
+    textEl.textContent = text;
+}
+
+/**
+ * Set status bar message
+ * @param {string} message - Status message
+ */
+function setStatus(message) {
+    DOM.statusMessage.textContent = message;
+}
+
+/**
+ * Show a notification
+ * @param {string} message - Notification message
+ * @param {string} type - Notification type (success, warning, error)
+ */
+function showNotification(message, type = 'info') {
+    // For now, just log to console. Can be enhanced with toast notifications.
+    console.log(`[${type.toUpperCase()}] ${message}`);
+    setStatus(message);
+}
+
+/**
+ * Handle menu actions
+ * @param {string} action - Menu action
+ */
+function handleMenuAction(action) {
+    switch (action) {
+        case 'new-analysis':
+            navigateToPage('dashboard');
+            DOM.targetUrl.value = '';
+            DOM.targetUrl.focus();
+            break;
+        case 'start-scan':
+            handleScanClick();
+            break;
+        case 'stop-scan':
+            if (AppState.isScanning) stopScan();
+            break;
+        case 'clear-results':
+            clearResults();
+            break;
+        case 'export-report':
+            navigateToPage('reports');
+            break;
+        case 'show-about':
+            showModal('modal-about');
+            break;
+        default:
+            console.log('Unknown menu action:', action);
+    }
+}
+
+/**
+ * Clear all results
+ */
+function clearResults() {
+    AppState.findings = [];
+    resetSeverityCounts();
+    DOM.recentFindings.innerHTML = `
+        <div class="empty-state">
+            <span class="empty-icon">🔍</span>
+            <p>No findings yet. Start a scan to analyze a target.</p>
+        </div>
+    `;
+    DOM.progressCard.style.display = 'none';
+    updateProgress(0, 'Initializing...');
+    setStatus('Results cleared');
+}
+
+/**
+ * Handle report generation
+ */
+function handleGenerateReport() {
+    if (AppState.findings.length === 0) {
+        showNotification('No findings to include in report. Run a scan first.', 'warning');
+        return;
+    }
+
+    const format = document.querySelector('input[name="report-format"]:checked').value;
+    showNotification(`Generating ${format.toUpperCase()} report...`, 'info');
+
+    // Placeholder - will be replaced with actual report generation
+    setTimeout(() => {
+        showNotification(`${format.toUpperCase()} report generated successfully!`, 'success');
+    }, 1500);
+}
+
+/**
+ * Show a modal
+ * @param {string} modalId - Modal element ID
+ */
+function showModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add('active');
+    }
+}
+
+/**
+ * Close all open modals
+ */
+function closeAllModals() {
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.classList.remove('active');
+    });
+}
+
+/**
+ * Escape HTML to prevent XSS
+ * @param {string} text - Text to escape
+ * @returns {string} Escaped text
+ */
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Initialize app when DOM is ready
+document.addEventListener('DOMContentLoaded', initializeApp);

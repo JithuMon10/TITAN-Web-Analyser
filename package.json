@@ -1,0 +1,45 @@
+{
+  "name": "titan-web-analyser",
+  "version": "1.0.0",
+  "description": "Advanced Cybersecurity Desktop Software for Web Application Security Analysis",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win"
+  },
+  "keywords": [
+    "cybersecurity",
+    "security",
+    "web-analysis",
+    "penetration-testing",
+    "vulnerability-scanner"
+  ],
+  "author": "TITAN Security Team",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0-rc.12",
+    "esprima": "^4.0.1",
+    "pdfkit": "^0.14.0"
+  },
+  "build": {
+    "appId": "com.titan.webanalyser",
+    "productName": "TITAN-Web Analyser",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
