@@ -740,12 +740,79 @@ function setStatus(message) {
 /**
  * Show a notification
  * @param {string} message - Notification message
- * @param {string} type - Notification type (success, warning, error)
+ * @param {string} type - Notification type (success, warning, error, info)
  */
 function showNotification(message, type = 'info') {
-    // For now, just log to console. Can be enhanced with toast notifications.
     console.log(`[${type.toUpperCase()}] ${message}`);
     setStatus(message);
+
+    // Create toast container if it doesn't exist
+    let toastContainer = document.getElementById('toast-container');
+    if (!toastContainer) {
+        toastContainer = document.createElement('div');
+        toastContainer.id = 'toast-container';
+        toastContainer.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        `;
+        document.body.appendChild(toastContainer);
+    }
+
+    // Create toast element
+    const toast = document.createElement('div');
+    const icons = {
+        success: '✅',
+        warning: '⚠️',
+        error: '❌',
+        info: 'ℹ️'
+    };
+    const colors = {
+        success: '#22c55e',
+        warning: '#eab308',
+        error: '#ef4444',
+        info: '#3b82f6'
+    };
+
+    toast.style.cssText = `
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 20px;
+        background: linear-gradient(135deg, #1a2235, #151b2b);
+        border-left: 4px solid ${colors[type] || colors.info};
+        border-radius: 8px;
+        color: #e4e8f0;
+        font-size: 14px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        transform: translateX(120%);
+        transition: transform 0.3s ease;
+        max-width: 350px;
+    `;
+
+    toast.innerHTML = `
+        <span style="font-size: 18px;">${icons[type] || icons.info}</span>
+        <span>${message}</span>
+    `;
+
+    toastContainer.appendChild(toast);
+
+    // Animate in
+    setTimeout(() => {
+        toast.style.transform = 'translateX(0)';
+    }, 10);
+
+    // Remove after 4 seconds
+    setTimeout(() => {
+        toast.style.transform = 'translateX(120%)';
+        setTimeout(() => {
+            toast.remove();
+        }, 300);
+    }, 4000);
 }
 
 /**
