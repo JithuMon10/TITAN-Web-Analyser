@@ -279,11 +279,11 @@ class ReportGenerator {
 
             doc.fontSize(14)
                 .fillColor(severityColors[finding.severity] || '#8892a6')
-                .text(`${index + 1}.[${finding.severity.toUpperCase()}] ${finding.title} `);
+                .text(`${index + 1}. [${finding.severity.toUpperCase()}] ${finding.title}`);
 
             doc.fontSize(10)
                 .fillColor('#8892a6')
-                .text(`Location: ${finding.location || 'N/A'} `);
+                .text(`Location: ${finding.location || 'N/A'}`);
 
             doc.fontSize(11)
                 .fillColor('#e4e8f0')
@@ -292,7 +292,7 @@ class ReportGenerator {
             if (finding.evidence) {
                 doc.fontSize(9)
                     .fillColor('#5a6478')
-                    .text(`Evidence: ${finding.evidence} `);
+                    .text(`Evidence: ${finding.evidence}`);
             }
 
             doc.moveDown();
@@ -301,7 +301,7 @@ class ReportGenerator {
         if (findings.length > 10) {
             doc.fontSize(10)
                 .fillColor('#8892a6')
-                .text(`... and ${findings.length - 10} more findings(see appendix)`);
+                .text(`... and ${findings.length - 10} more findings (see appendix)`);
         }
     }
 
