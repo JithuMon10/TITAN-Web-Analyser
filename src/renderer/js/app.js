@@ -399,15 +399,91 @@ function createFindingElement(finding) {
         info: '🔵'
     };
 
+    const description = finding.description
+        ? `<div class="finding-description">${escapeHtml(finding.description)}</div>`
+        : '';
+
     return `
-        <div class="finding-item ${finding.severity}">
+        <div class="finding-item ${finding.severity}" onclick="showFindingDetail('${finding.id}')" style="cursor: pointer;">
             <span class="finding-icon">${icons[finding.severity] || '⚪'}</span>
             <div class="finding-content">
-                <div class="finding-title">${escapeHtml(finding.title)}</div>
+                <div class="finding-header">
+                    <div class="finding-title">${escapeHtml(finding.title)}</div>
+                    <span class="severity-badge ${finding.severity}">${finding.severity.toUpperCase()}</span>
+                </div>
                 <div class="finding-location">${escapeHtml(finding.location || 'Unknown location')}</div>
+                ${description}
             </div>
         </div>
     `;
+}
+
+/**
+ * Show detailed view of a finding
+ * @param {string} findingId - Finding ID
+ */
+function showFindingDetail(findingId) {
+    const finding = AppState.findings.find(f => f.id === findingId);
+    if (!finding) return;
+
+    const modal = document.getElementById('modal-finding-detail');
+    if (!modal) {
+        createFindingDetailModal();
+    }
+
+    document.getElementById('detail-severity').textContent = finding.severity.toUpperCase();
+    document.getElementById('detail-severity').className = `severity-badge ${finding.severity}`;
+    document.getElementById('detail-title').textContent = finding.title;
+    document.getElementById('detail-location').textContent = finding.location || 'Unknown';
+    document.getElementById('detail-category').textContent = finding.category || 'General';
+    document.getElementById('detail-description').textContent = finding.description || 'No description available.';
+    document.getElementById('detail-timestamp').textContent = new Date(finding.timestamp).toLocaleString();
+
+    showModal('modal-finding-detail');
+}
+
+/**
+ * Create finding detail modal if not exists
+ */
+function createFindingDetailModal() {
+    const modalHtml = `
+        <div id="modal-finding-detail" class="modal">
+            <div class="modal-content" style="max-width: 600px;">
+                <div class="modal-header">
+                    <h3>🔍 Finding Details</h3>
+                    <button class="btn-icon" data-close-modal>✕</button>
+                </div>
+                <div class="modal-body">
+                    <div style="margin-bottom: 15px;">
+                        <span id="detail-severity" class="severity-badge">MEDIUM</span>
+                    </div>
+                    <h4 id="detail-title" style="margin: 0 0 10px 0;">Finding Title</h4>
+                    <p style="color: var(--text-secondary); margin-bottom: 15px;">
+                        <strong>Location:</strong> <span id="detail-location">-</span><br>
+                        <strong>Category:</strong> <span id="detail-category">-</span><br>
+                        <strong>Discovered:</strong> <span id="detail-timestamp">-</span>
+                    </p>
+                    <div style="background: var(--bg-tertiary); padding: 15px; border-radius: 8px;">
+                        <strong>Description:</strong>
+                        <p id="detail-description" style="margin: 10px 0 0 0;">-</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-close-modal>Close</button>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+    // Add close handlers
+    const modal = document.getElementById('modal-finding-detail');
+    modal.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeAllModals());
+    });
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeAllModals();
+    });
 }
 
 /**
