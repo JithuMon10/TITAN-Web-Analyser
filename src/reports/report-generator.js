@@ -390,21 +390,21 @@ class ReportGenerator {
         doc.fontSize(10).fillColor('#8892a6');
 
         if (stats.structure) {
-            doc.text(`Pages Discovered: ${stats.structure.pagesDiscovered || 0} `);
-            doc.text(`Resources Found: ${stats.structure.resourcesFound || 0} `);
-            doc.text(`Endpoints Identified: ${stats.structure.endpointsIdentified || 0} `);
+            doc.text(`Pages Discovered: ${stats.structure.pagesDiscovered || 0}`);
+            doc.text(`Resources Found: ${stats.structure.resourcesFound || 0}`);
+            doc.text(`Endpoints Identified: ${stats.structure.endpointsIdentified || 0}`);
         }
 
         if (stats.network) {
             doc.moveDown(0.5);
-            doc.text(`Network Requests: ${stats.network.totalRequests || 0} `);
-            doc.text(`Third - Party Domains: ${stats.network.thirdPartyDomains || 0} `);
+            doc.text(`Network Requests: ${stats.network.totalRequests || 0}`);
+            doc.text(`Third-Party Domains: ${stats.network.thirdPartyDomains || 0}`);
         }
 
         doc.moveDown();
         doc.fontSize(10)
             .fillColor('#5a6478')
-            .text(`Report generated on ${new Date().toISOString()} `);
+            .text(`Report generated on ${new Date().toISOString()}`);
         doc.text('TITAN-Web Analyser - For Authorized Use Only');
     }
 
