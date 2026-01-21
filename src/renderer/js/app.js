@@ -415,15 +415,104 @@ function createFindingElement(finding) {
  */
 function addRandomFinding() {
     const sampleFindings = [
-        { severity: 'critical', title: 'Hardcoded API key detected', location: 'main.js:42', category: 'source' },
-        { severity: 'high', title: 'Missing Content-Security-Policy header', location: 'HTTP Response Headers', category: 'config' },
-        { severity: 'high', title: 'Sensitive data in console.log', location: 'app.js:156', category: 'console' },
-        { severity: 'medium', title: 'jQuery version with known vulnerabilities', location: 'jquery-2.1.4.min.js', category: 'source' },
-        { severity: 'medium', title: 'HTTP request over insecure connection', location: 'api/users', category: 'network' },
-        { severity: 'low', title: 'Debug comments in production code', location: 'utils.js:23', category: 'source' },
-        { severity: 'low', title: 'Missing X-Frame-Options header', location: 'HTTP Response Headers', category: 'config' },
-        { severity: 'info', title: 'External script detected', location: 'https://cdn.example.com/analytics.js', category: 'network' },
-        { severity: 'info', title: 'Form without autocomplete attribute', location: 'index.html:89', category: 'source' }
+        {
+            severity: 'critical',
+            title: 'Hardcoded AWS Access Key detected',
+            location: 'config.js:42',
+            category: 'source',
+            description: 'AWS credentials found in client-side code. Attackers can use these to access cloud resources.'
+        },
+        {
+            severity: 'critical',
+            title: 'Database connection string exposed',
+            location: 'api/db.js:15',
+            category: 'source',
+            description: 'MongoDB connection string with credentials found in JavaScript bundle.'
+        },
+        {
+            severity: 'high',
+            title: 'Missing Content-Security-Policy header',
+            location: 'HTTP Response Headers',
+            category: 'config',
+            description: 'CSP header not set. Application is vulnerable to XSS attacks.'
+        },
+        {
+            severity: 'high',
+            title: 'Sensitive data logged to console',
+            location: 'auth/login.js:156',
+            category: 'console',
+            description: 'User credentials being logged to browser console in production.'
+        },
+        {
+            severity: 'high',
+            title: 'JWT token stored in localStorage',
+            location: 'utils/auth.js:89',
+            category: 'source',
+            description: 'Authentication tokens in localStorage are vulnerable to XSS attacks.'
+        },
+        {
+            severity: 'medium',
+            title: 'jQuery 2.1.4 with known XSS vulnerability',
+            location: 'vendor/jquery-2.1.4.min.js',
+            category: 'source',
+            description: 'CVE-2020-11022: jQuery before 3.5.0 has XSS vulnerability in html() method.'
+        },
+        {
+            severity: 'medium',
+            title: 'API request over HTTP (non-HTTPS)',
+            location: 'http://api.example.com/users',
+            category: 'network',
+            description: 'Sensitive data transmitted over unencrypted connection.'
+        },
+        {
+            severity: 'medium',
+            title: 'Cookie missing Secure flag',
+            location: 'Set-Cookie: session=...',
+            category: 'network',
+            description: 'Session cookie can be transmitted over HTTP, enabling interception.'
+        },
+        {
+            severity: 'low',
+            title: 'Debug comments in production code',
+            location: 'utils/helpers.js:23',
+            category: 'source',
+            description: 'TODO and FIXME comments may reveal security concerns to attackers.'
+        },
+        {
+            severity: 'low',
+            title: 'Missing X-Frame-Options header',
+            location: 'HTTP Response Headers',
+            category: 'config',
+            description: 'Page can be embedded in iframes, potential clickjacking risk.'
+        },
+        {
+            severity: 'low',
+            title: 'console.log statements in production',
+            location: 'Multiple files (12 occurrences)',
+            category: 'source',
+            description: 'Debug statements may expose internal application state.'
+        },
+        {
+            severity: 'info',
+            title: 'Third-party analytics script detected',
+            location: 'https://analytics.example.com/track.js',
+            category: 'network',
+            description: 'External script loaded from third-party domain.'
+        },
+        {
+            severity: 'info',
+            title: 'Form without autocomplete attribute',
+            location: 'login.html:89',
+            category: 'source',
+            description: 'Password field may allow browser to store credentials.'
+        },
+        {
+            severity: 'info',
+            title: 'Server version disclosed',
+            location: 'Server: nginx/1.18.0',
+            category: 'config',
+            description: 'Server header reveals software version, aiding reconnaissance.'
+        }
     ];
 
     const finding = sampleFindings[Math.floor(Math.random() * sampleFindings.length)];
