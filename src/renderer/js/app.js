@@ -127,6 +127,67 @@ function setupEventListeners() {
             }
         });
     });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', handleKeyboardShortcuts);
+}
+
+/**
+ * Handle keyboard shortcuts
+ * @param {KeyboardEvent} e - Keyboard event
+ */
+function handleKeyboardShortcuts(e) {
+    // Escape to close modals
+    if (e.key === 'Escape') {
+        closeAllModals();
+        return;
+    }
+
+    // Don't trigger shortcuts when typing in input fields
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        return;
+    }
+
+    // F5 - Start/Stop scan
+    if (e.key === 'F5') {
+        e.preventDefault();
+        handleScanClick();
+        return;
+    }
+
+    // Ctrl+E - Export report
+    if (e.ctrlKey && e.key === 'e') {
+        e.preventDefault();
+        navigateToPage('reports');
+        return;
+    }
+
+    // Ctrl+N - New analysis
+    if (e.ctrlKey && e.key === 'n') {
+        e.preventDefault();
+        navigateToPage('dashboard');
+        DOM.targetUrl.value = '';
+        DOM.targetUrl.focus();
+        return;
+    }
+
+    // Number keys 1-9 for navigation
+    if (!e.ctrlKey && !e.altKey && !e.shiftKey) {
+        const navMap = {
+            '1': 'dashboard',
+            '2': 'analyze',
+            '3': 'structure',
+            '4': 'source',
+            '5': 'console',
+            '6': 'network',
+            '7': 'dataflow',
+            '8': 'findings',
+            '9': 'reports'
+        };
+        if (navMap[e.key]) {
+            navigateToPage(navMap[e.key]);
+        }
+    }
 }
 
 /**
