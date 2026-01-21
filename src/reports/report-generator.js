@@ -158,7 +158,7 @@ class ReportGenerator {
 
         sections.forEach(section => {
             doc.text(`${section.title}`, { continued: true })
-                .text(`  ${'.'repeat(50)}  ${ section.page }`, { align: 'right' });
+                .text(`  ${'.'.repeat(50)}  ${section.page}`, { align: 'right' });
             doc.moveDown(0.5);
         });
     }
@@ -170,8 +170,8 @@ class ReportGenerator {
      */
     addExecutiveSummary(doc, results) {
         doc.fontSize(24)
-           .fillColor('#3b82f6')
-           .text('Executive Summary', 50, 50);
+            .fillColor('#3b82f6')
+            .text('Executive Summary', 50, 50);
 
         doc.moveDown();
 
@@ -179,9 +179,9 @@ class ReportGenerator {
         const riskScore = results.vulnerabilities?.riskScore || { level: 'Unknown' };
 
         doc.fontSize(12)
-           .fillColor('#e4e8f0')
-           .text(`A comprehensive security assessment was conducted on ${ results.target }. `, { continued: true })
-           .text(`The analysis identified ${ summary.total } potential security issues.`);
+            .fillColor('#e4e8f0')
+            .text(`A comprehensive security assessment was conducted on ${results.target}. `, { continued: true })
+            .text(`The analysis identified ${summary.total} potential security issues.`);
 
         doc.moveDown();
 
@@ -199,12 +199,12 @@ class ReportGenerator {
         severityLabels.forEach(({ key, label, color }) => {
             const count = summary.bySeverity?.[key] || 0;
             doc.fillColor(color)
-               .text(`• ${ label }: ${ count } issue(s)`);
+                .text(`• ${label}: ${count} issue(s)`);
         });
 
         doc.moveDown();
         doc.fillColor('#e4e8f0')
-           .text(`Overall Risk Level: ${ riskScore.level }`);
+            .text(`Overall Risk Level: ${riskScore.level}`);
     }
 
     /**
@@ -214,8 +214,8 @@ class ReportGenerator {
      */
     addRiskAssessment(doc, results) {
         doc.fontSize(24)
-           .fillColor('#3b82f6')
-           .text('Risk Assessment', 50, 50);
+            .fillColor('#3b82f6')
+            .text('Risk Assessment', 50, 50);
 
         doc.moveDown();
 
@@ -223,13 +223,13 @@ class ReportGenerator {
         const summary = results.vulnerabilities?.summary || {};
 
         doc.fontSize(12)
-           .fillColor('#e4e8f0')
-           .text('Risk Score Calculation:');
+            .fillColor('#e4e8f0')
+            .text('Risk Score Calculation:');
 
         doc.moveDown(0.5);
-        doc.text(`Total Risk Score: ${ riskScore.score || 0 }`);
-        doc.text(`Risk Level: ${ riskScore.level || 'Unknown' }`);
-        doc.text(`Total Findings: ${ riskScore.findingsCount || 0 }`);
+        doc.text(`Total Risk Score: ${riskScore.score || 0}`);
+        doc.text(`Risk Level: ${riskScore.level || 'Unknown'}`);
+        doc.text(`Total Findings: ${riskScore.findingsCount || 0}`);
 
         doc.moveDown();
         doc.text('Findings by Category:');
@@ -237,7 +237,7 @@ class ReportGenerator {
 
         if (summary.byCategory) {
             Object.entries(summary.byCategory).forEach(([category, count]) => {
-                doc.text(`• ${ category }: ${ count } finding(s)`);
+                doc.text(`• ${category}: ${count} finding(s)`);
             });
         }
     }
@@ -249,8 +249,8 @@ class ReportGenerator {
      */
     addDetailedFindings(doc, results) {
         doc.fontSize(24)
-           .fillColor('#3b82f6')
-           .text('Detailed Findings', 50, 50);
+            .fillColor('#3b82f6')
+            .text('Detailed Findings', 50, 50);
 
         doc.moveDown();
 
@@ -259,8 +259,8 @@ class ReportGenerator {
 
         if (topFindings.length === 0) {
             doc.fontSize(12)
-               .fillColor('#e4e8f0')
-               .text('No security findings were identified during this assessment.');
+                .fillColor('#e4e8f0')
+                .text('No security findings were identified during this assessment.');
             return;
         }
 
@@ -278,21 +278,21 @@ class ReportGenerator {
             }
 
             doc.fontSize(14)
-               .fillColor(severityColors[finding.severity] || '#8892a6')
-               .text(`${ index + 1}.[${ finding.severity.toUpperCase() }] ${ finding.title } `);
+                .fillColor(severityColors[finding.severity] || '#8892a6')
+                .text(`${index + 1}.[${finding.severity.toUpperCase()}] ${finding.title} `);
 
             doc.fontSize(10)
-               .fillColor('#8892a6')
-               .text(`Location: ${ finding.location || 'N/A' } `);
+                .fillColor('#8892a6')
+                .text(`Location: ${finding.location || 'N/A'} `);
 
             doc.fontSize(11)
-               .fillColor('#e4e8f0')
-               .text(finding.description || '');
+                .fillColor('#e4e8f0')
+                .text(finding.description || '');
 
             if (finding.evidence) {
                 doc.fontSize(9)
-                   .fillColor('#5a6478')
-                   .text(`Evidence: ${ finding.evidence } `);
+                    .fillColor('#5a6478')
+                    .text(`Evidence: ${finding.evidence} `);
             }
 
             doc.moveDown();
@@ -300,8 +300,8 @@ class ReportGenerator {
 
         if (findings.length > 10) {
             doc.fontSize(10)
-               .fillColor('#8892a6')
-               .text(`... and ${ findings.length - 10 } more findings(see appendix)`);
+                .fillColor('#8892a6')
+                .text(`... and ${findings.length - 10} more findings(see appendix)`);
         }
     }
 
@@ -312,19 +312,19 @@ class ReportGenerator {
      */
     addRecommendations(doc, results) {
         doc.fontSize(24)
-           .fillColor('#3b82f6')
-           .text('Recommendations', 50, 50);
+            .fillColor('#3b82f6')
+            .text('Recommendations', 50, 50);
 
         doc.moveDown();
 
         const findings = results.vulnerabilities?.findings || [];
-        const criticalHigh = findings.filter(f => 
+        const criticalHigh = findings.filter(f =>
             f.severity === 'critical' || f.severity === 'high'
         ).slice(0, 5);
 
         doc.fontSize(12)
-           .fillColor('#e4e8f0')
-           .text('Priority Recommendations:');
+            .fillColor('#e4e8f0')
+            .text('Priority Recommendations:');
 
         doc.moveDown(0.5);
 
@@ -333,22 +333,22 @@ class ReportGenerator {
         } else {
             criticalHigh.forEach((finding, index) => {
                 doc.fillColor('#e4e8f0')
-                   .text(`${ index + 1 }. ${ finding.title } `);
-                
+                    .text(`${index + 1}. ${finding.title} `);
+
                 if (finding.remediation) {
                     doc.fontSize(10)
-                       .fillColor('#8892a6')
-                       .text(`   Remediation: ${ finding.remediation } `);
+                        .fillColor('#8892a6')
+                        .text(`   Remediation: ${finding.remediation} `);
                 }
-                
+
                 doc.moveDown(0.5);
             });
         }
 
         doc.moveDown();
         doc.fontSize(12)
-           .fillColor('#e4e8f0')
-           .text('General Recommendations:');
+            .fillColor('#e4e8f0')
+            .text('General Recommendations:');
 
         doc.moveDown(0.5);
         const generalRecs = [
@@ -361,8 +361,8 @@ class ReportGenerator {
 
         generalRecs.forEach(rec => {
             doc.fontSize(10)
-               .fillColor('#8892a6')
-               .text(`• ${ rec } `);
+                .fillColor('#8892a6')
+                .text(`• ${rec} `);
         });
     }
 
@@ -373,38 +373,38 @@ class ReportGenerator {
      */
     addAppendix(doc, results) {
         doc.fontSize(24)
-           .fillColor('#3b82f6')
-           .text('Appendix', 50, 50);
+            .fillColor('#3b82f6')
+            .text('Appendix', 50, 50);
 
         doc.moveDown();
 
         // Analysis Statistics
         doc.fontSize(14)
-           .fillColor('#e4e8f0')
-           .text('Analysis Statistics');
+            .fillColor('#e4e8f0')
+            .text('Analysis Statistics');
 
         doc.moveDown(0.5);
 
         const stats = results.statistics || {};
-        
+
         doc.fontSize(10).fillColor('#8892a6');
 
         if (stats.structure) {
-            doc.text(`Pages Discovered: ${ stats.structure.pagesDiscovered || 0 } `);
-            doc.text(`Resources Found: ${ stats.structure.resourcesFound || 0 } `);
-            doc.text(`Endpoints Identified: ${ stats.structure.endpointsIdentified || 0 } `);
+            doc.text(`Pages Discovered: ${stats.structure.pagesDiscovered || 0} `);
+            doc.text(`Resources Found: ${stats.structure.resourcesFound || 0} `);
+            doc.text(`Endpoints Identified: ${stats.structure.endpointsIdentified || 0} `);
         }
 
         if (stats.network) {
             doc.moveDown(0.5);
-            doc.text(`Network Requests: ${ stats.network.totalRequests || 0 } `);
-            doc.text(`Third - Party Domains: ${ stats.network.thirdPartyDomains || 0 } `);
+            doc.text(`Network Requests: ${stats.network.totalRequests || 0} `);
+            doc.text(`Third - Party Domains: ${stats.network.thirdPartyDomains || 0} `);
         }
 
         doc.moveDown();
         doc.fontSize(10)
-           .fillColor('#5a6478')
-           .text(`Report generated on ${ new Date().toISOString() } `);
+            .fillColor('#5a6478')
+            .text(`Report generated on ${new Date().toISOString()} `);
         doc.text('TITAN-Web Analyser - For Authorized Use Only');
     }
 
