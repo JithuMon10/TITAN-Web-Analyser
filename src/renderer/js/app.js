@@ -808,10 +808,131 @@ function handleGenerateReport() {
     const format = document.querySelector('input[name="report-format"]:checked').value;
     showNotification(`Generating ${format.toUpperCase()} report...`, 'info');
 
-    // Placeholder - will be replaced with actual report generation
-    setTimeout(() => {
-        showNotification(`${format.toUpperCase()} report generated successfully!`, 'success');
-    }, 1500);
+    // Generate report data
+    const reportData = {
+        generatedAt: new Date().toISOString(),
+        target: AppState.targetUrl,
+        summary: {
+            total: AppState.findings.length,
+            bySeverity: { ...AppState.severityCounts }
+        },
+        findings: AppState.findings
+    };
+
+    try {
+        if (format === 'json') {
+            downloadFile(
+                JSON.stringify(reportData, null, 2),
+                `titan-report-${Date.now()}.json`,
+                'application/json'
+            );
+            showNotification('JSON report downloaded successfully!', 'success');
+        } else if (format === 'html') {
+            const htmlContent = generateHtmlReport(reportData);
+            downloadFile(
+                htmlContent,
+                `titan-report-${Date.now()}.html`,
+                'text/html'
+            );
+            showNotification('HTML report downloaded successfully!', 'success');
+        } else if (format === 'pdf') {
+            showNotification('PDF export requires main process. Use File > Export.', 'info');
+        }
+    } catch (error) {
+        showNotification(`Failed to generate report: ${error.message}`, 'error');
+    }
+}
+
+/**
+ * Download file to user's downloads folder
+ * @param {string} content - File content
+ * @param {string} filename - Filename
+ * @param {string} mimeType - MIME type
+ */
+function downloadFile(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+/**
+ * Generate HTML report
+ * @param {Object} data - Report data
+ * @returns {string} HTML content
+ */
+function generateHtmlReport(data) {
+    const severityColors = {
+        critical: '#ef4444',
+        high: '#f97316',
+        medium: '#eab308',
+        low: '#22c55e',
+        info: '#06b6d4'
+    };
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TITAN-Web Analyser Report</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0a0e17; color: #e4e8f0; padding: 40px; margin: 0; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: #60a5fa; border-bottom: 2px solid #3b82f6; padding-bottom: 10px; }
+        h2 { color: #8892a6; margin-top: 30px; }
+        .summary { display: flex; gap: 15px; margin: 20px 0; flex-wrap: wrap; }
+        .stat { background: #1a2235; padding: 15px 25px; border-radius: 8px; text-align: center; }
+        .stat-count { font-size: 28px; font-weight: bold; }
+        .stat-label { font-size: 12px; color: #8892a6; }
+        .finding { background: #1a2235; margin: 10px 0; padding: 15px; border-radius: 8px; border-left: 4px solid #3b82f6; }
+        .finding-title { font-weight: bold; margin-bottom: 5px; }
+        .finding-meta { font-size: 12px; color: #8892a6; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+        .footer { margin-top: 40px; text-align: center; color: #5a6478; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ TITAN-Web Analyser Security Report</h1>
+        <p><strong>Target:</strong> ${escapeHtml(data.target || 'N/A')}</p>
+        <p><strong>Generated:</strong> ${new Date(data.generatedAt).toLocaleString()}</p>
+        
+        <h2>Summary</h2>
+        <div class="summary">
+            ${Object.entries(data.summary.bySeverity).map(([severity, count]) => `
+                <div class="stat">
+                    <div class="stat-count" style="color: ${severityColors[severity]}">${count}</div>
+                    <div class="stat-label">${severity.toUpperCase()}</div>
+                </div>
+            `).join('')}
+        </div>
+        
+        <h2>Findings (${data.findings.length})</h2>
+        ${data.findings.map(f => `
+            <div class="finding" style="border-left-color: ${severityColors[f.severity]}">
+                <div class="finding-title">
+                    <span class="badge" style="background: ${severityColors[f.severity]}; color: white;">${f.severity.toUpperCase()}</span>
+                    ${escapeHtml(f.title)}
+                </div>
+                <div class="finding-meta">
+                    📍 ${escapeHtml(f.location || 'Unknown')} | 📁 ${escapeHtml(f.category || 'General')}
+                </div>
+                ${f.description ? `<p style="margin-top: 10px; font-size: 13px;">${escapeHtml(f.description)}</p>` : ''}
+            </div>
+        `).join('')}
+        
+        <div class="footer">
+            <p>Report generated by TITAN-Web Analyser</p>
+            <p>⚠️ For Authorized Use Only</p>
+        </div>
+    </div>
+</body>
+</html>`;
 }
 
 /**
