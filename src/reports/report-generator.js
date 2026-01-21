@@ -333,12 +333,12 @@ class ReportGenerator {
         } else {
             criticalHigh.forEach((finding, index) => {
                 doc.fillColor('#e4e8f0')
-                    .text(`${index + 1}. ${finding.title} `);
+                    .text(`${index + 1}. ${finding.title}`);
 
                 if (finding.remediation) {
                     doc.fontSize(10)
                         .fillColor('#8892a6')
-                        .text(`   Remediation: ${finding.remediation} `);
+                        .text(`   Remediation: ${finding.remediation}`);
                 }
 
                 doc.moveDown(0.5);
@@ -362,7 +362,7 @@ class ReportGenerator {
         generalRecs.forEach(rec => {
             doc.fontSize(10)
                 .fillColor('#8892a6')
-                .text(`• ${rec} `);
+                .text(`• ${rec}`);
         });
     }
 
