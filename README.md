@@ -23,6 +23,9 @@ TITAN-Web Analyser is a professional desktop application designed for authorized
 - 📈 **Data Flow Analysis** - JSON/API response inspection, overexposure detection
 - ⚠️ **Vulnerability Classification** - Severity levels with remediation guidance
 - 📄 **Report Generation** - PDF, HTML, and JSON export
+- 🖥️ **Professional UI** - Dark theme, real-time feedback, findings dashboard
+- 🔔 **Notifications** - Toast system for analysis events
+- ⌨️ **Productivity** - Keyboard shortcuts and detailed finding inspection
 
 ## Installation
 
