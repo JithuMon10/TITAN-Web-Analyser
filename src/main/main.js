@@ -1,8 +1,10 @@
 const { app, BrowserWindow, ipcMain, Menu, session, shell } = require('electron');
 const path = require('path');
+const IPCHandlers = require('./ipc-handlers');
 
 // Keep a global reference of the window object
 let mainWindow = null;
+let ipcHandlers = null;
 
 // Application configuration
 const APP_CONFIG = {
@@ -32,6 +34,9 @@ function createMainWindow() {
             webviewTag: true
         }
     });
+
+    // Initialize IPC Handlers
+    ipcHandlers = new IPCHandlers(mainWindow);
 
     // Load the main HTML file
     mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));

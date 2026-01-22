@@ -324,8 +324,25 @@ async function startScan(url) {
     // Clear previous findings
     DOM.recentFindings.innerHTML = '';
 
-    // Start simulated scan (will be replaced with real analysis)
-    simulateScan();
+    // Start real analysis via IPC
+    if (window.titanAPI) {
+        try {
+            updateScanStatus('scanning', 'Initializing engine...');
+            const result = await window.titanAPI.startAnalysis(url);
+
+            if (!result.success) {
+                showNotification(`Analysis failed: ${result.error}`, 'error');
+                stopScan();
+            }
+        } catch (error) {
+            console.error('Analysis error:', error);
+            showNotification(`Failed to start analysis: ${error.message}`, 'error');
+            stopScan();
+        }
+    } else {
+        console.warn('titanAPI not available, running simulation');
+        simulateScan();
+    }
 }
 
 /**
