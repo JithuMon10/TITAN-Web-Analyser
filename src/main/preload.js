@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('titanAPI', {
     // Application info
     getAppVersion: () => ipcRenderer.invoke('get-app-version'),
     getAppName: () => ipcRenderer.invoke('get-app-name'),
+    openExternal: (url) => ipcRenderer.invoke('open-external', url),
 
     // Analysis controls
     startAnalysis: (url, options) => ipcRenderer.invoke('start-analysis', url, options),

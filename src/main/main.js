@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Menu, session } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, session, shell } = require('electron');
 const path = require('path');
 
 // Keep a global reference of the window object
@@ -157,6 +157,15 @@ function initializeSession() {
         // Deny all permission requests from analyzed websites by default
         const allowedPermissions = ['clipboard-read'];
         callback(allowedPermissions.includes(permission));
+    });
+
+    // Handle external links
+    ipcMain.handle('open-external', async (event, url) => {
+        if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+            await shell.openExternal(url);
+            return true;
+        }
+        return false;
     });
 }
 
