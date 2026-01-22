@@ -998,3 +998,134 @@ body {
     background: var(--color-accent-primary);
     color: white;
 }
+
+/* ========================================
+   Animations & Loading States
+   ======================================== */
+
+/* Scanning animation for progress bar */
+@keyframes scanning {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.progress-fill.scanning {
+    background: linear-gradient(90deg,
+            var(--color-accent-primary),
+            var(--color-accent-secondary),
+            var(--color-accent-primary));
+    background-size: 200% 100%;
+    animation: scanning 2s ease infinite;
+}
+
+/* Glow effect for active scan */
+@keyframes glow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 5px var(--color-accent-glow);
+    }
+
+    50% {
+        box-shadow: 0 0 20px var(--color-accent-glow), 0 0 30px var(--color-accent-glow);
+    }
+}
+
+.card.scanning {
+    animation: glow 2s ease-in-out infinite;
+}
+
+/* Loading spinner */
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-accent-primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Fade in animation for findings */
+@keyframes fadeInSlide {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.finding-item {
+    animation: fadeInSlide 0.3s ease forwards;
+}
+
+/* Hover lift effect */
+.severity-card,
+.finding-item,
+.btn-primary {
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.severity-card:hover,
+.finding-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Shimmer loading effect for skeleton screens */
+@keyframes shimmer {
+    0% {
+        background-position: -200px 0;
+    }
+
+    100% {
+        background-position: 200px 0;
+    }
+}
+
+.skeleton {
+    background: linear-gradient(90deg,
+            var(--color-bg-tertiary) 25%,
+            var(--color-bg-hover) 50%,
+            var(--color-bg-tertiary) 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.2s ease-in-out infinite;
+    border-radius: var(--radius-md);
+}
+
+/* Count animation */
+@keyframes countPop {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.severity-count.updated {
+    animation: countPop 0.3s ease;
+}
