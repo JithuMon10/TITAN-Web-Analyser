@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('titanAPI', {
     startAnalysis: (url, options) => ipcRenderer.invoke('start-analysis', url, options),
     stopAnalysis: () => ipcRenderer.invoke('stop-analysis'),
     getAnalysisStatus: () => ipcRenderer.invoke('get-analysis-status'),
+    setViewVisibility: (visible) => ipcRenderer.invoke('set-view-visibility', visible),
 
     // Results
     getFindings: () => ipcRenderer.invoke('get-findings'),

@@ -39,6 +39,7 @@ class IPCHandlers {
         // Browser control
         ipcMain.handle('navigate-browser', this.handleNavigateBrowser.bind(this));
         ipcMain.handle('refresh-browser', this.handleRefreshBrowser.bind(this));
+        ipcMain.handle('set-view-visibility', this.handleSetViewVisibility.bind(this));
     }
 
     /**
@@ -182,6 +183,22 @@ class IPCHandlers {
             return { success: true };
         }
         return { success: false, error: 'No browser view' };
+    }
+
+    /**
+     * Handle set view visibility
+     * @param {Object} event - IPC event
+     * @param {boolean} visible - Whether view should be visible
+     */
+    async handleSetViewVisibility(event, visible) {
+        if (!this.browserView) return { success: false, error: 'No browser view' };
+
+        if (visible) {
+            this.mainWindow.setBrowserView(this.browserView);
+        } else {
+            this.mainWindow.setBrowserView(null);
+        }
+        return { success: true };
     }
 
     /**

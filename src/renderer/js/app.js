@@ -264,6 +264,15 @@ function navigateToPage(pageId) {
 
     // Update status
     setStatus(`Viewing ${pageTitles[pageId]}`);
+
+    // Manage BrowserView visibility
+    if (window.titanAPI) {
+        if (pageId === 'analyze') {
+            window.titanAPI.setViewVisibility(true).catch(() => { });
+        } else {
+            window.titanAPI.setViewVisibility(false).catch(() => { });
+        }
+    }
 }
 
 /**
@@ -500,6 +509,10 @@ function createFindingElement(finding) {
  * Show detailed view of a finding
  * @param {string} findingId - Finding ID
  */
+/**
+ * Show detailed view of a finding
+ * @param {string} findingId - Finding ID
+ */
 function showFindingDetail(findingId) {
     const finding = AppState.findings.find(f => f.id === findingId);
     if (!finding) return;
@@ -509,13 +522,36 @@ function showFindingDetail(findingId) {
         createFindingDetailModal();
     }
 
+    // Basic Info
     document.getElementById('detail-severity').textContent = finding.severity.toUpperCase();
     document.getElementById('detail-severity').className = `severity-badge ${finding.severity}`;
     document.getElementById('detail-title').textContent = finding.title;
     document.getElementById('detail-location').textContent = finding.location || 'Unknown';
     document.getElementById('detail-category').textContent = finding.category || 'General';
-    document.getElementById('detail-description').textContent = finding.description || 'No description available.';
     document.getElementById('detail-timestamp').textContent = new Date(finding.timestamp).toLocaleString();
+
+    // Descriptions & Details
+    document.getElementById('detail-description').textContent = finding.description || 'No description available.';
+    document.getElementById('detail-impact').textContent = finding.impact || 'Impact analysis not available.';
+
+    // Remediation can be text or simple HTML
+    const remEl = document.getElementById('detail-remediation');
+    if (finding.remediation) {
+        remEl.innerHTML = finding.remediation.replace(/\n/g, '<br>');
+    } else {
+        remEl.textContent = 'No specific remediation available.';
+    }
+
+    // References
+    const refContainer = document.getElementById('detail-references');
+    if (finding.references && finding.references.length > 0) {
+        refContainer.innerHTML = finding.references.map(ref =>
+            `<li><a href="#" onclick="window.titanAPI.openExternal('${ref}'); return false;">${ref}</a></li>`
+        ).join('');
+        document.getElementById('detail-references-section').style.display = 'block';
+    } else {
+        document.getElementById('detail-references-section').style.display = 'none';
+    }
 
     showModal('modal-finding-detail');
 }
@@ -526,24 +562,42 @@ function showFindingDetail(findingId) {
 function createFindingDetailModal() {
     const modalHtml = `
         <div id="modal-finding-detail" class="modal">
-            <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-content" style="max-width: 700px;">
                 <div class="modal-header">
                     <h3>🔍 Finding Details</h3>
                     <button class="btn-icon" data-close-modal>✕</button>
                 </div>
                 <div class="modal-body">
-                    <div style="margin-bottom: 15px;">
+                    <div style="margin-bottom: 20px;">
                         <span id="detail-severity" class="severity-badge">MEDIUM</span>
+                        <h4 id="detail-title" style="margin: 10px 0 5px 0; font-size: 1.2rem;">Finding Title</h4>
                     </div>
-                    <h4 id="detail-title" style="margin: 0 0 10px 0;">Finding Title</h4>
-                    <p style="color: var(--text-secondary); margin-bottom: 15px;">
-                        <strong>Location:</strong> <span id="detail-location">-</span><br>
-                        <strong>Category:</strong> <span id="detail-category">-</span><br>
-                        <strong>Discovered:</strong> <span id="detail-timestamp">-</span>
-                    </p>
-                    <div style="background: var(--bg-tertiary); padding: 15px; border-radius: 8px;">
-                        <strong>Description:</strong>
-                        <p id="detail-description" style="margin: 10px 0 0 0;">-</p>
+                    
+                    <div class="detail-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; font-size: 0.9rem; color: var(--text-secondary);">
+                        <div><strong>Location:</strong> <span id="detail-location">-</span></div>
+                        <div><strong>Category:</strong> <span id="detail-category">-</span></div>
+                        <div><strong>Discovered:</strong> <span id="detail-timestamp">-</span></div>
+                    </div>
+
+                    <div style="background: var(--bg-tertiary); padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                        <strong style="color: var(--color-accent-primary);">Description</strong>
+                        <p id="detail-description" style="margin: 5px 0 0 0; line-height: 1.5;">-</p>
+                    </div>
+
+                    <div style="background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 3px solid #ef4444;">
+                        <strong style="color: #ef4444;">Impact Analysis</strong>
+                        <p id="detail-impact" style="margin: 5px 0 0 0; line-height: 1.5;">-</p>
+                    </div>
+
+                    <div style="background: rgba(34, 197, 94, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 3px solid #22c55e;">
+                        <strong style="color: #22c55e;">Remediation & Fix</strong>
+                        <p id="detail-remediation" style="margin: 5px 0 0 0; line-height: 1.5;">-</p>
+                    </div>
+
+                    <div id="detail-references-section" style="margin-top: 15px;">
+                        <strong>References</strong>
+                        <ul id="detail-references" style="margin: 5px 0 0 0; padding-left: 20px; color: var(--color-accent-secondary);">
+                        </ul>
                     </div>
                 </div>
                 <div class="modal-footer">
